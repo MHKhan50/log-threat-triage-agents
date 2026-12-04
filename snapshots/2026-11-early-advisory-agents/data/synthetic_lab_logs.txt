@@ -1,0 +1,5 @@
+[SYNTHETIC LAB LOG — NOT FROM A REAL NETWORK]
+2026-01-10T10:02:00Z host=lab-workstation-01 event=failed_login count=8
+2026-01-10T10:04:00Z host=lab-workstation-01 event=successful_login account=test-user
+2026-01-10T10:07:00Z host=lab-file-server-01 event=backup_job status=failed
+2026-01-10T10:15:00Z host=lab-workstation-01 event=endpoint_alert severity=medium

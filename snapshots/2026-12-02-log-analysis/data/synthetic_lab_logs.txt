@@ -1,0 +1,1 @@
+[SYNTHETIC LAB LOG — NOT REAL]\nhost=lab-workstation-01 event=failed_login count=8\nhost=lab-file-server-01 event=backup_job status=failed\n

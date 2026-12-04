@@ -1,0 +1,8 @@
+{
+  "exercise_name": "North District Water Service Continuity",
+  "sector": "water utility",
+  "critical_service": "safe drinking-water distribution",
+  "disruption": "A fictional regional service provider loses access to its normal operational scheduling platform after a building power incident. No real systems or people are involved.",
+  "maximum_tolerable_downtime_hours": 6,
+  "key_dependencies": ["staff communications", "approved manual operating procedures", "backup power", "supplier contact process"]
+}
