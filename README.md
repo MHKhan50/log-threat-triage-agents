@@ -206,7 +206,7 @@ sets also appeared in training. Anomalies were rarer later on: 3.3% of training 
    this completely.
 3. **Isolation forest was weak on both splits** (F1 0.04-0.06) on these count vectors.
 4. **What this means for triage.** A label-free detector needs its alarm threshold re-estimated as the logs change;
-   a random-split score says nothing about that. This matches the industrial study in this account (SKAB), where a
+   a random-split score says nothing about that. This matches the SKAB pump-rig study in `industrial-fault-triage-agentbench`, where a
    threshold set on one healthy run produced alarms on almost every normal point.
 
 Limits: one system and 38 hours of logs; one split seed; the fixed 99.5th-percentile threshold is one choice among
