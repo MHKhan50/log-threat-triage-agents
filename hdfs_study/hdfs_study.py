@@ -27,10 +27,15 @@ MASKS = [(re.compile(r"blk_-?\d+"), "<BLK>"), (re.compile(r"/?\d+\.\d+\.\d+\.\d+
          (re.compile(r"\b\d+\b"), "<N>")]
 
 
+DIGIT = re.compile(r"\d")
+MAX_TEMPLATES = 2000
+
+
 def template(component: str, msg: str) -> str:
-    for rx, tok in MASKS:
+    """Mask block IDs and IPs, then any remaining token that contains a digit (sizes, ports, task paths, ...)."""
+    for rx, tok in MASKS[:2]:
         msg = rx.sub(tok, msg)
-    return component + ": " + msg
+    return component + ": " + " ".join("<N>" if DIGIT.search(w) and not w.startswith("<") else w for w in msg.split())
 
 
 def parse_lines(lines):
@@ -184,10 +189,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="results"); ap.add_argument("--data", default="data_hdfs")
     a = ap.parse_args(argv); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     blocks, tpl, labels = load(download(Path(a.data)))
+    print(f"{len(tpl)} templates", flush=True)
+    if len(tpl) > MAX_TEMPLATES:      # a dense block x template matrix would not fit in memory
+        sys.exit(f"{len(tpl)} templates: masking failed; examples: {list(tpl)[:5]}")
     X, y, ids = matrix(blocks, labels, len(tpl))
     print(f"{X.shape[0]} labelled blocks, {len(tpl)} templates, anomaly rate {y.mean():.4f}", flush=True)
+    res_templates = sorted(tpl, key=tpl.get)
     res = {"n_blocks": int(X.shape[0]), "n_templates": len(tpl), "anomaly_rate": float(y.mean()),
            "first_time": blocks[ids[0]][0], "last_time": blocks[ids[-1]][0], "splits": evaluate(X, y)}
+    res["templates"] = res_templates
     (out / "summary.json").write_text(json.dumps(res, indent=1))
     figure(res["splits"], out)
 

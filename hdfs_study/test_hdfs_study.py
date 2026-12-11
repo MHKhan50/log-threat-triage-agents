@@ -12,6 +12,9 @@ def test_template_masks_ids_and_numbers():
     a = h.template("dfs.X", "Received block blk_123 of size 67108864 from /10.250.19.102:50010")
     b = h.template("dfs.X", "Received block blk_-99 of size 1 from /10.1.1.1")
     assert a == b == "dfs.X: Received block <BLK> of size <N> from <IP>"
+    c = h.template("dfs.FSNamesystem", "BLOCK* NameSystem.allocateBlock: /user/root/rand/_temporary/_task_200811092030_0001_m_000590_0/part-00590. blk_-1608999687919862906")
+    d = h.template("dfs.FSNamesystem", "BLOCK* NameSystem.allocateBlock: /user/root/rand3/_temporary/_task_200811101024_0002_m_001244_0/part-01244. blk_7503483334202473044")
+    assert c == d
 
 
 def test_parse_and_matrix():
