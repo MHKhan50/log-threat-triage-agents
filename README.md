@@ -177,3 +177,9 @@ ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)
 
 MIT. See `LICENSE`.
 
+
+## Real-data study: HDFS logs, random vs time split (in progress)
+`hdfs_study/` tests log anomaly detectors on the public HDFS_v1 logs (LogHub; 11.2M lines, 575,061 labelled block
+sessions; downloaded at run time, not stored here). Question: does a detector that looks good on a random split still
+work when trained on earlier logs and tested on later ones? Models: logistic regression, gradient boosting, isolation
+forest, PCA residual. Kaggle (CPU, Internet on): `notebooks/hdfs_study_cpu.ipynb`.
