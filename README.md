@@ -178,8 +178,36 @@ ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)
 MIT. See `LICENSE`.
 
 
-## Real-data study: HDFS logs, random vs time split (in progress)
+## Real-data study: HDFS logs, random vs time split
 `hdfs_study/` tests log anomaly detectors on the public HDFS_v1 logs (LogHub; 11.2M lines, 575,061 labelled block
 sessions; downloaded at run time, not stored here). Question: does a detector that looks good on a random split still
 work when trained on earlier logs and tested on later ones? Models: logistic regression, gradient boosting, isolation
 forest, PCA residual. Kaggle (CPU, Internet on): `notebooks/hdfs_study_cpu.ipynb`.
+
+### Results (Kaggle CPU)
+575,061 labelled block sessions, 55 log templates after masking, 2.9% anomalous. The logs cover about 38 hours
+(9 Nov 2008 20:35 to 11 Nov 11:04), so the time split tests on roughly the last 8 hours. Every template in the test
+sets also appeared in training. Anomalies were rarer later on: 3.3% of training blocks, 1.5% of time-split test blocks.
+
+![F1, precision and recall on the random and time splits](hdfs_study/results/hdfs_split.png)
+
+| Model | Random split F1 [95% CI] | Time split F1 [95% CI] | Time split precision / recall |
+|---|---|---|---|
+| Logistic regression | 0.969 [0.964, 0.973] | 0.968 [0.962, 0.974] | 0.999 / 0.939 |
+| Gradient boosting | 0.989 [0.986, 0.991] | **0.993 [0.989, 0.995]** | 1.000 / 0.985 |
+| Isolation forest | 0.059 [0.050, 0.068] | 0.038 [0.036, 0.040] | 0.019 / 0.808 |
+| PCA residual | 0.873 [0.864, 0.880] | 0.029 [0.028, 0.031] | 0.015 / 1.000 |
+
+1. **Supervised detectors held up on later logs.** Logistic regression and boosting scored the same on the time split
+   as on the random one (F1 0.97 and 0.99). With labels and no new templates, HDFS is close to solved for them.
+2. **The unsupervised PCA detector collapsed.** Its F1 fell from 0.87 to 0.03. On the later logs it flagged nearly every
+   block: precision 0.015 equals the anomaly rate (0.0146), which is what alarming on everything gives. Its
+   threshold, set on normal blocks from earlier logs, no longer separated normal from abnormal. A random split hides
+   this completely.
+3. **Isolation forest was weak on both splits** (F1 0.04-0.06) on these count vectors.
+4. **What this means for triage.** A label-free detector needs its alarm threshold re-estimated as the logs change;
+   a random-split score says nothing about that. This matches the industrial study in this account (SKAB), where a
+   threshold set on one healthy run produced alarms on almost every normal point.
+
+Limits: one system and 38 hours of logs; one split seed; the fixed 99.5th-percentile threshold is one choice among
+several. Status: complete for this question; the synthetic triage prototype above is unchanged.

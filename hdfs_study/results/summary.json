@@ -1,0 +1,142 @@
+{
+ "n_blocks": 575061,
+ "n_templates": 55,
+ "anomaly_rate": 0.029280371995318757,
+ "first_time": "081109203518",
+ "last_time": "081111110413",
+ "splits": {
+  "random": {
+   "n_train": 402542,
+   "n_test": 115013,
+   "test_anomaly_rate": 0.02851851529827063,
+   "train_anomaly_rate": 0.0294205325158617,
+   "test_unseen_template_share": 0.0,
+   "anomaly_rate_among_unseen": null,
+   "models": {
+    "logistic": {
+     "precision": 0.9390208989407386,
+     "recall": 1.0,
+     "f1": 0.9685516019489149,
+     "f1_lo": 0.964414171298555,
+     "f1_hi": 0.9727689737946629
+    },
+    "boosting": {
+     "precision": 0.9779302117506711,
+     "recall": 0.9996951219512196,
+     "f1": 0.9886928991406603,
+     "f1_lo": 0.9863548932701306,
+     "f1_hi": 0.9911238859406998
+    },
+    "isolation_forest": {
+     "precision": 0.08121277747698971,
+     "recall": 0.04573170731707317,
+     "f1": 0.05851375073142188,
+     "f1_lo": 0.049685201679603,
+     "f1_hi": 0.06781365999720708
+    },
+    "pca_residual": {
+     "precision": 0.7739499764039641,
+     "recall": 1.0,
+     "f1": 0.8725724926842245,
+     "f1_lo": 0.8643060636451224,
+     "f1_hi": 0.8800606482587401
+    }
+   }
+  },
+  "time": {
+   "n_train": 402542,
+   "n_test": 115013,
+   "test_anomaly_rate": 0.014607044421065444,
+   "train_anomaly_rate": 0.032580451232417984,
+   "test_unseen_template_share": 0.0,
+   "anomaly_rate_among_unseen": null,
+   "models": {
+    "logistic": {
+     "precision": 0.9987341772151899,
+     "recall": 0.9392857142857143,
+     "f1": 0.9680981595092025,
+     "f1_lo": 0.9617141577678543,
+     "f1_hi": 0.9739215431341803
+    },
+    "boosting": {
+     "precision": 1.0,
+     "recall": 0.9851190476190477,
+     "f1": 0.9925037481259371,
+     "f1_lo": 0.9894224662047256,
+     "f1_hi": 0.9951971211423141
+    },
+    "isolation_forest": {
+     "precision": 0.019348863717318514,
+     "recall": 0.8083333333333333,
+     "f1": 0.037793084255200726,
+     "f1_lo": 0.03601763534855789,
+     "f1_hi": 0.039670576814727236
+    },
+    "pca_residual": {
+     "precision": 0.014933333333333333,
+     "recall": 1.0,
+     "f1": 0.029427220178665267,
+     "f1_lo": 0.028144936559404726,
+     "f1_hi": 0.03073867627056471
+    }
+   }
+  }
+ },
+ "templates": [
+  "dfs.DataNode$DataXceiver: Receiving block <BLK> src: <IP> dest: <IP>",
+  "dfs.FSNamesystem: BLOCK* NameSystem.allocateBlock: <N> <BLK>",
+  "dfs.DataNode$PacketResponder: PacketResponder <N> for block <BLK> terminating",
+  "dfs.DataNode$PacketResponder: Received block <BLK> of size <N> from <IP>",
+  "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: blockMap updated: <IP> is added to <BLK> size <N>",
+  "dfs.DataNode$DataXceiver: Received block <BLK> src: <IP> dest: <IP> of size <N>",
+  "dfs.DataNode$DataTransfer: <IP>:Transmitted block <BLK> to <IP>",
+  "dfs.DataNode: <IP> Starting thread to transfer block <BLK> to <IP>, <IP>",
+  "dfs.FSNamesystem: BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP> <IP>",
+  "dfs.DataNode$DataXceiver: <IP> Served block <BLK> to <IP>",
+  "dfs.FSNamesystem: BLOCK* ask <IP> to replicate <BLK> to datanode(s) <IP>",
+  "dfs.DataNode: <IP> Starting thread to transfer block <BLK> to <IP>",
+  "dfs.DataBlockScanner: Verification succeeded for <BLK>",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.net.SocketTimeoutException",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.EOFException",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Could not read from stream",
+  "dfs.FSDataset: Deleting block <BLK> file <N>",
+  "dfs.DataNode$BlockReceiver: Receiving empty packet for block <BLK>",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.IOException: Connection reset by peer",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Connection reset by peer",
+  "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: Redundant addStoredBlock request received for <BLK> on <IP> size <N>",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be ready for read. ch : java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]. <N> millis timeout left.",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.EOFException",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.EOFException",
+  "dfs.DataNode$PacketResponder: PacketResponder <N> for block <BLK> Interrupted.",
+  "dfs.DataNode$BlockReceiver: Changing block file offset of block <BLK> from <N> to <N> meta file offset to <N>",
+  "dfs.DataNode$BlockReceiver: <IP>:Exception writing block <BLK> to mirror <IP>",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]. <N> millis timeout left.",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]. <N> millis timeout left.",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.IOException: Broken pipe",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Block <BLK> is valid, and cannot be written to.",
+  "dfs.DataNode$DataTransfer: <IP>:Failed to transfer <BLK> to <IP> got java.io.IOException: Connection reset by peer",
+  "dfs.FSNamesystem: BLOCK* NameSystem.delete: <BLK> is added to invalidSet of <IP>",
+  "dfs.FSDataset: Deleting block <BLK> file /mnt/hadoop/dfs/data/current/<BLK>",
+  "dfs.FSDataset: Unexpected error trying to delete block <BLK>. BlockInfo not found in volumeMap.",
+  "dfs.FSNamesystem: BLOCK* NameSystem.addStoredBlock: addStoredBlock request received for <BLK> on <IP> size <N> But it does not belong to any file.",
+  "dfs.DataNode$DataXceiver: <IP>:Got exception while serving <BLK> to <IP>:",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.IOException: Connection reset by peer",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be ready for write. ch : java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be ready for write. ch : java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.nio.channels.ClosedByInterruptException",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.nio.channels.ClosedByInterruptException",
+  "dfs.FSDataset: Reopen Block <BLK>",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.nio.channels.ClosedByInterruptException",
+  "dfs.FSNamesystem: BLOCK* Removing block <BLK> from neededReplications as it does not belong to any file.",
+  "dfs.PendingReplicationBlocks$PendingReplicationMonitor: PendingReplicationMonitor timed out block <BLK>",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.net.SocketTimeoutException: <N> millis timeout while waiting for channel to be ready for read. ch : java.nio.channels.SocketChannel[connected local=<IP> remote=<IP>]",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Interrupted receiveBlock",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.InterruptedIOException: Interruped while waiting for IO on channel java.nio.channels.SocketChannel[closed]. <N> millis timeout left.",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.net.NoRouteToHostException: No route to host",
+  "dfs.DataNode$DataXceiver: writeBlock <BLK> received exception java.io.IOException: Broken pipe",
+  "dfs.DataBlockScanner: Adding an already existing block <BLK>",
+  "dfs.DataNode$BlockReceiver: Exception in receiveBlock for block <BLK> java.io.IOException: Broken pipe",
+  "dfs.DataNode$PacketResponder: PacketResponder <BLK> <N> Exception java.io.IOException: The stream is closed"
+ ]
+}
