@@ -209,5 +209,20 @@ sets also appeared in training. Anomalies were rarer later on: 3.3% of training 
    a random-split score says nothing about that. This matches the SKAB pump-rig study in `industrial-fault-triage-agentbench`, where a
    threshold set on one healthy run produced alarms on almost every normal point.
 
-Limits: one system and 38 hours of logs; one split seed; the fixed 99.5th-percentile threshold is one choice among
+**Follow-up: re-set the threshold on the new logs, without labels.** Each unsupervised threshold was re-set at the
+99th percentile of the scores of the first 10% of the later logs (no labels used), and both thresholds were scored on
+the remaining 90% (103,512 blocks, 1.3% anomalous).
+
+| Detector | Threshold | F1 [95% CI] | Precision | Recall | Share of blocks flagged |
+|---|---|---|---|---|---|
+| PCA residual | from earlier logs | 0.026 [0.025, 0.027] | 0.013 | 1.00 | 97.9% |
+| PCA residual | **re-set on new logs** | **0.896 [0.882, 0.907]** | 1.00 | 0.81 | 1.0% |
+| Isolation forest | from earlier logs | 0.035 [0.033, 0.037] | 0.018 | 0.87 | 63.3% |
+| Isolation forest | re-set on new logs | 0.004 [0.002, 0.008] | 0.004 | 0.01 | 1.9% |
+
+5. **A label-free re-set rescued PCA.** Taking the threshold from a slice of the new logs brought its F1 from 0.03 to
+   0.90 with no false alarms: its scores still ranked anomalies first, only the cut-off had gone stale. Isolation
+   forest's scores did not separate anomalies at all, so moving its threshold only traded false alarms for misses.
+
+Limits: one system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among
 several. Status: complete for this question; the synthetic triage prototype above is unchanged.
