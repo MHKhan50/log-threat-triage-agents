@@ -1,4 +1,6 @@
 # LogTriage Agents
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25127347.svg)](https://doi.org/10.5281/zenodo.25127347)
 ### Local Multi-Agent AI Cyber Threat Intelligence Research Lab
 
 LogTriage Agents is a locally hosted, multi-agent defensive cyber threat intelligence research lab. It analyzes synthetic or explicitly authorized, sanitized security logs and generates structured findings, risk assessments, and defensive recommendations.
