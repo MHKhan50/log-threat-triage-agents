@@ -31,3 +31,5 @@ def test_parse_and_matrix():
     res = h.evaluate(X, y)
     assert res["random"]["models"]["logistic"]["f1"] > 0.9
     assert set(res) == {"random", "time"}
+    rc = res["time"]["recalibrated_on_first_10pct"]
+    assert {"pca_residual:recalibrated", "isolation_forest:original_threshold"} <= set(rc)

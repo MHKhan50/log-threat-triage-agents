@@ -160,6 +160,20 @@ def evaluate(X, y, seed=0):
             pred = (score(X[te]) >= thr).astype(int)
             p, r, f = prf(y[te], pred); lo, hi = boot_f1(y[te], pred, seed=seed)
             res[name]["models"][m] = {"precision": p, "recall": r, "f1": f, "f1_lo": lo, "f1_hi": hi}
+        if name == "time":
+            # Label-free recalibration: re-set each unsupervised threshold at the 99th percentile of the scores of the
+            # first 10% of the later logs (no labels used), then score the remaining 90% with old and new thresholds.
+            n_cal = max(1, int(0.1 * len(te))); cal, ev = te[:n_cal], te[n_cal:]
+            rec = {}
+            for m in ("isolation_forest", "pca_residual"):
+                score, thr = models[m]
+                s_ev = score(X[ev]); new_thr = float(np.quantile(score(X[cal]), 0.99))
+                for lab, t_ in (("original_threshold", thr), ("recalibrated", new_thr)):
+                    pred = (s_ev >= t_).astype(int); p_, r_, f_ = prf(y[ev], pred); lo, hi = boot_f1(y[ev], pred, seed=seed)
+                    rec[f"{m}:{lab}"] = {"precision": p_, "recall": r_, "f1": f_, "f1_lo": lo, "f1_hi": hi,
+                                         "alarm_rate": float(pred.mean())}
+            res[name]["recalibrated_on_first_10pct"] = {"n_eval": int(len(ev)), "eval_anomaly_rate": float(y[ev].mean()), **rec}
+            print("recalibration", json.dumps({k: round(v["f1"], 3) for k, v in rec.items()}), flush=True)
         print(name, json.dumps({m: round(v["f1"], 3) for m, v in res[name]["models"].items()}), flush=True)
     return res
 
