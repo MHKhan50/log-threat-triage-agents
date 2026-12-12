@@ -2,7 +2,7 @@ import re
 def parse_logs(text):
     rows=[]
     for line in text.splitlines():
-        fields=dict(re.findall(r"([A-Za-z_]+)=([^\\s]+)",line.strip()))
+        fields=dict(re.findall(r"([A-Za-z_]+)=(\S+)",line.strip()))
         if fields: rows.append({"raw_line":line.strip(),"fields":fields})
     return rows
 def baseline_flags(events):

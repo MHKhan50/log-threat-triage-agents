@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "LogTriage Agents: local multi-agent triage of authorised security logs"
-version: 0.1.0
-date-released: 2026-11-25
+version: 0.2.0
+date-released: 2026-12-12
+abstract: "Local multi-agent triage of authorised security logs, plus a real-data study on HDFS logs: supervised detectors held up on later logs, an unsupervised PCA detector collapsed until its threshold was re-set on the new logs without labels."
 type: software
 license: MIT
 repository-code: "https://github.com/MHKhan50/log-threat-triage-agents"
@@ -17,3 +18,5 @@ keywords:
   - multi-agent systems
   - LLM agents
   - Ollama
+  - HDFS
+  - anomaly detection
