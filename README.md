@@ -171,11 +171,6 @@ log-threat-triage-agents/
 }
 ```
 
-## Author
-
-Muzammal Hussain, independent researcher, Glasgow, United Kingdom.
-ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)
-
 ## Licence
 
 MIT. See `LICENSE`.
@@ -229,3 +224,9 @@ the remaining 90% (103,512 blocks, 1.3% anomalous).
 
 Limits: one system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among
 several. Status: complete for this question; the synthetic triage prototype above is unchanged.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
