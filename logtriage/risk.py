@@ -3,6 +3,7 @@ Deterministic defensive risk scoring.
 Scores indicate review priority, NOT probability of compromise.
 """
 
+
 def assess_rows(rows):
     assessments = []
     label_weights = {"normal": 10, "suspicious": 45, "anomaly": 60}
@@ -31,17 +32,19 @@ def assess_rows(rows):
         score = min(100, base_score + count_bonus)
         severity = "HIGH" if score >= 80 else "MEDIUM" if score >= 50 else "LOW"
 
-        assessments.append({
-            "timestamp": row.get("timestamp", ""),
-            "asset": row.get("asset", ""),
-            "event": row.get("event", ""),
-            "label": label,
-            "count": count,
-            "base_score": base_score,
-            "count_bonus": count_bonus,
-            "risk_score": score,
-            "severity": severity,
-            "meaning": "Defensive review priority; not a probability of compromise."
-        })
+        assessments.append(
+            {
+                "timestamp": row.get("timestamp", ""),
+                "asset": row.get("asset", ""),
+                "event": row.get("event", ""),
+                "label": label,
+                "count": count,
+                "base_score": base_score,
+                "count_bonus": count_bonus,
+                "risk_score": score,
+                "severity": severity,
+                "meaning": "Defensive review priority; not a probability of compromise.",
+            }
+        )
 
     return sorted(assessments, key=lambda item: item["risk_score"], reverse=True)

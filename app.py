@@ -1,15 +1,12 @@
 from pathlib import Path
-import streamlit as st
+
 import pandas as pd
+import streamlit as st
 
-from logtriage.workflow import run
 from logtriage.report import create_pdf
+from logtriage.workflow import run
 
-st.set_page_config(
-    page_title="LogTriage Agents",
-    page_icon="🛡️",
-    layout="wide"
-)
+st.set_page_config(page_title="LogTriage Agents", page_icon="🛡️", layout="wide")
 
 st.title("🛡️ LogTriage Agents")
 st.caption("Local multi-agent defensive cyber threat intelligence research lab")
@@ -43,47 +40,32 @@ logs = st.text_area(
     "Synthetic / authorized sanitized CSV logs",
     key="logs",
     height=240,
-    help="Required columns: timestamp,asset,event,count,label"
+    help="Required columns: timestamp,asset,event,count,label",
 )
-advisory = st.text_area(
-    "Optional public cyber advisory text",
-    key="advisory",
-    height=120
-)
+advisory = st.text_area("Optional public cyber advisory text", key="advisory", height=120)
 
-if st.button("Run Multi-Agent Defensive Analysis",
-             type="primary", use_container_width=True):
-
+if st.button("Run Multi-Agent Defensive Analysis", type="primary", use_container_width=True):
     progress_area = st.empty()
     status = st.empty()
 
     try:
+
         def progress(stage, mdl):
             progress_area.info(f"{stage} | Model: {mdl}")
 
         with st.spinner("Running local AI agents..."):
-            summary, results = run(
-                logs, advisory, question, progress
-            )
+            summary, results = run(logs, advisory, question, progress)
 
         progress_area.empty()
-        status.success(
-            "Analysis complete. Human analyst validation is required."
-        )
+        status.success("Analysis complete. Human analyst validation is required.")
 
         st.divider()
         st.subheader("Dataset Overview")
 
         col1, col2, col3 = st.columns(3)
         col1.metric("Total Records", summary.get("records", 0))
-        col2.metric(
-            "Flagged Records",
-            len(summary.get("flagged_rows", []))
-        )
-        col3.metric(
-            "Event Types",
-            len(summary.get("event_counts", {}))
-        )
+        col2.metric("Flagged Records", len(summary.get("flagged_rows", [])))
+        col3.metric("Event Types", len(summary.get("event_counts", {})))
 
         st.subheader("Deterministic Dataset Summary")
         st.json(summary)
@@ -95,19 +77,10 @@ if st.button("Run Multi-Agent Defensive Analysis",
             st.subheader("Risk Assessment Dashboard")
 
             risk_df = pd.DataFrame(assessments)
-            risk_df["asset_event"] = (
-                risk_df["asset"].astype(str)
-                + " — "
-                + risk_df["event"].astype(str)
-            )
+            risk_df["asset_event"] = risk_df["asset"].astype(str) + " — " + risk_df["event"].astype(str)
 
             risk_chart = risk_df[["asset_event", "risk_score"]].copy()
-            st.bar_chart(
-                risk_chart,
-                x="asset_event",
-                y="risk_score",
-                y_label="Review priority score (0-100)"
-            )
+            st.bar_chart(risk_chart, x="asset_event", y="risk_score", y_label="Review priority score (0-100)")
 
             st.subheader("Severity Distribution")
             severity_counts = (
@@ -118,26 +91,17 @@ if st.button("Run Multi-Agent Defensive Analysis",
                 .reset_index(name="Records")
             )
             st.bar_chart(
-                severity_counts,
-                x="Severity",
-                y="Records",
-                x_label="Severity Level",
-                y_label="Number of records"
+                severity_counts, x="Severity", y="Records", x_label="Severity Level", y_label="Number of records"
             )
 
             st.subheader("Risk Assessment Details")
             st.dataframe(
-                risk_df[
-                    ["asset", "event", "count", "risk_score", "severity"]
-                ],
+                risk_df[["asset", "event", "count", "risk_score", "severity"]],
                 use_container_width=True,
-                hide_index=True
+                hide_index=True,
             )
 
-            st.caption(
-                "Scores represent deterministic defensive review priority, "
-                "not probability of compromise."
-            )
+            st.caption("Scores represent deterministic defensive review priority, not probability of compromise.")
 
         st.divider()
         st.subheader("Multi-Agent Research Results")
@@ -152,7 +116,7 @@ if st.button("Run Multi-Agent Defensive Analysis",
             "\n## Deterministic Summary",
             "```json",
             __import__("json").dumps(summary, indent=2),
-            "```"
+            "```",
         ]
 
         for heading, body in results.items():
@@ -163,7 +127,7 @@ if st.button("Run Multi-Agent Defensive Analysis",
             "\n\n".join(report),
             "logtriage_defensive_report.md",
             "text/markdown",
-            use_container_width=True
+            use_container_width=True,
         )
 
         pdf_bytes = create_pdf(summary, results)
@@ -173,7 +137,7 @@ if st.button("Run Multi-Agent Defensive Analysis",
             pdf_bytes,
             "logtriage_defensive_report.pdf",
             "application/pdf",
-            use_container_width=True
+            use_container_width=True,
         )
 
     except Exception as error:
@@ -181,7 +145,4 @@ if st.button("Run Multi-Agent Defensive Analysis",
         status.error(f"Analysis failed: {error}")
 
 st.divider()
-st.caption(
-    "LogTriage Agents | Local AI research | "
-    "Synthetic and authorized defensive data only"
-)
+st.caption("LogTriage Agents | Local AI research | Synthetic and authorized defensive data only")

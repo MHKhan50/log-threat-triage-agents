@@ -1,11 +1,12 @@
 # LogTriage Agents
 
+[![CI](https://github.com/MHKhan50/log-threat-triage-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/MHKhan50/log-threat-triage-agents/actions/workflows/ci.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25127347.svg)](https://doi.org/10.5281/zenodo.25127347)
 
 ### Local Multi-Agent AI Cyber Threat Intelligence Research Lab
 
 LogTriage Agents is a locally hosted, multi-agent defensive cyber threat intelligence research lab. It analyzes synthetic or explicitly authorized, sanitized security logs and generates structured findings, risk assessments, and defensive recommendations.
-
 
 ## System Architecture
 
@@ -159,7 +160,6 @@ log-threat-triage-agents/
 └── README.md
 ```
 
-
 ## How to cite
 
 ```bibtex
@@ -174,7 +174,6 @@ log-threat-triage-agents/
 ## Licence
 
 MIT. See `LICENSE`.
-
 
 ## Real-data study: HDFS logs, random vs time split
 `hdfs_study/` tests log anomaly detectors on the public HDFS_v1 logs (LogHub; 11.2M lines, 575,061 labelled block
@@ -224,6 +223,18 @@ the remaining 90% (103,512 blocks, 1.3% anomalous).
 
 Limits: one system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among
 several. Status: complete for this question; the synthetic triage prototype above is unchanged.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+make run       # open the app at http://localhost:8501
+make docker    # build and run the container
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 

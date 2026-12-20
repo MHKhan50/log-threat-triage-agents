@@ -1,8 +1,10 @@
-import os
 import json
+import os
+
 from dotenv import load_dotenv
-from .ollama import ask
+
 from .log_parser import parse_csv, rules_summary
+from .ollama import ask
 from .risk import assess_rows
 
 load_dotenv()
@@ -27,7 +29,7 @@ AGENTS = [
 Analyze supplied records for patterns that merit defensive review.
 Separate observed events from hypotheses. Identify relevant timestamps,
 assets, labels, and event counts. Do not declare compromise without evidence.
-"""
+""",
     },
     {
         "name": "Risk Assessment Agent",
@@ -39,7 +41,7 @@ Give a suggested severity (LOW, MEDIUM, HIGH) and a 0-100 review
 priority score for each notable pattern. Explain uncertainty.
 A score is a triage aid, not a probability of compromise.
 Do not invent evidence.
-"""
+""",
     },
     {
         "name": "False Positive Review Agent",
@@ -49,7 +51,7 @@ Do not invent evidence.
 Independently challenge previous findings. Identify benign explanations,
 false-positive possibilities, missing telemetry, data quality concerns,
 and claims that are not supported by the supplied records.
-"""
+""",
     },
     {
         "name": "Defensive Response Agent",
@@ -59,7 +61,7 @@ and claims that are not supported by the supplied records.
 Provide safe defensive recommendations only. Suggest validation of logs,
 asset inventory checks, evidence preservation, authorized account review,
 and escalation under organizational policy. Do not provide offensive steps.
-"""
+""",
     },
 ]
 
@@ -77,10 +79,11 @@ def run(csv_text, advisory_text, question, progress=None):
         raise ValueError("No valid CSV records were supplied.")
 
     summary = rules_summary(rows)
-    summary['risk_assessments'] = assess_rows(rows)
+    summary["risk_assessments"] = assess_rows(rows)
 
     context = (
-        "RESEARCH QUESTION:\n" + question.strip()
+        "RESEARCH QUESTION:\n"
+        + question.strip()
         + "\n\nSYNTHETIC OR AUTHORIZED CSV RECORDS:\n"
         + json.dumps(rows, indent=2)
         + "\n\nDETERMINISTIC SUMMARY:\n"
@@ -98,28 +101,21 @@ def run(csv_text, advisory_text, question, progress=None):
         if progress:
             progress(f"{index}/5 - {name}", mdl)
 
-        prior = "\n\n".join(
-            f"{key}:\n{value}" for key, value in outputs.items()
-        )
+        prior = "\n\n".join(f"{key}:\n{value}" for key, value in outputs.items())
 
-        outputs[name] = ask(
-            mdl,
-            BASE + "\n" + agent["task"],
-            context + "\n\nPRIOR AGENT FINDINGS:\n" + prior
-        )
+        outputs[name] = ask(mdl, BASE + "\n" + agent["task"], context + "\n\nPRIOR AGENT FINDINGS:\n" + prior)
 
     coordinator_model = model("COORDINATOR_MODEL", "llama3.1:8b")
 
     if progress:
         progress("5/5 - Coordinator: Final Report", coordinator_model)
 
-    agent_report = "\n\n".join(
-        f"{name}:\n{result}" for name, result in outputs.items()
-    )
+    agent_report = "\n\n".join(f"{name}:\n{result}" for name, result in outputs.items())
 
     outputs["Coordinator - Final Report"] = ask(
         coordinator_model,
-        BASE + """
+        BASE
+        + """
 You are the senior coordinating analyst for LogTriage Agents.
 
 Your job is to produce a concise, evidence-led final report.
@@ -167,7 +163,7 @@ validation is required.
 Avoid repeating specialist reports. Prioritize clarity, accuracy,
 and evidence over length. Resolve disagreements transparently.
 """,
-        context + "\n\nSPECIALIST AGENT REPORTS:\n" + agent_report
+        context + "\n\nSPECIALIST AGENT REPORTS:\n" + agent_report,
     )
 
     return summary, outputs
