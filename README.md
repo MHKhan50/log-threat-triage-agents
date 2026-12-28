@@ -8,6 +8,36 @@
 
 LogTriage Agents is a locally hosted, multi-agent defensive cyber threat intelligence research lab. It analyzes synthetic or explicitly authorized, sanitized security logs and generates structured findings, risk assessments, and defensive recommendations.
 
+## Raw server logs (no SIEM needed)
+
+Most small businesses have one Linux server and no SIEM. `logtriage scan` reads its two standard logs directly,
+read-only, and needs no model:
+
+```bash
+python -m logtriage scan /var/log/auth.log /var/log/nginx/access.log              # English
+python -m logtriage scan examples/auth.log examples/access.log --lang ur-roman    # sample logs, Roman Urdu
+python -m logtriage scan ... --model llama3.1:8b                                   # optional local summary
+```
+
+| Log | What it finds |
+|---|---|
+| `auth.log` / `secure` | SSH password guessing per IP (10+ failures); a **successful login after guessing**, and any sudo command that account ran next; refused sudo |
+| Web access log (nginx/Apache combined) | SQL injection, path traversal, XSS and command-injection patterns (URL-decoded); requests for `.env`, `.git/`, backups and admin panels; scanner tools (sqlmap, nikto, nuclei...); error bursts; and the two that matter most: **an attack request that was not refused** and **a sensitive file served with 200** |
+
+Each finding lists the exact log lines it rests on (`file:line`) and a score that is the visible sum of its parts,
+for example `failed logins 24 + usernames tried 15 + public source 10 + login after failures 35 + admin command
+after that login 10 + seen in both logs 10`. An IP that appears in both logs is reported as one story.
+
+Two common false alarms are avoided on purpose: a user who mistypes a password a few times and then logs in as
+themselves, and search-engine crawlers. The optional model summary is checked: any IP address or number in it that
+the logs do not contain is listed under **Check**.
+
+On the sample logs: guessing that ended in a login and a `sudo wget` is **HIGH (100)**; a leaked `.env` file is
+**HIGH (80)**; SQL injection with one request answered 200 is **MEDIUM (65)**; a refused sudo is **MEDIUM (45)**.
+
+Limits: patterns, not a full WAF or IDS; log formats other than OpenSSH syslog and the combined format are not
+read; scores are a review order set by hand, not a calibrated probability.
+
 ## System Architecture
 
 ```mermaid
