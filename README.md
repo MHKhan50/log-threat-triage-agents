@@ -8,6 +8,57 @@
 
 LogTriage Agents is a locally hosted, multi-agent defensive cyber threat intelligence research lab. It analyzes synthetic or explicitly authorized, sanitized security logs and generates structured findings, risk assessments, and defensive recommendations.
 
+**Main finding (real data):** Supervised detectors held up on later logs.
+
+## Real-data study: HDFS logs, random vs time split
+`hdfs_study/` tests log anomaly detectors on the public HDFS_v1 logs (LogHub; 11.2M lines, 575,061 labelled block
+sessions; downloaded at run time, not stored here). Question: does a detector that looks good on a random split still
+work when trained on earlier logs and tested on later ones? Models: logistic regression, gradient boosting, isolation
+forest, PCA residual. Kaggle (CPU, Internet on): `notebooks/hdfs_study_cpu.ipynb`.
+
+### Results (Kaggle CPU)
+575,061 labelled block sessions, 55 log templates after masking, 2.9% anomalous. The logs cover about 38 hours
+(9 Nov 2008 20:35 to 11 Nov 11:04), so the time split tests on roughly the last 8 hours. Every template in the test
+sets also appeared in training. Anomalies were rarer later on: 3.3% of training blocks, 1.5% of time-split test blocks.
+
+![F1, precision and recall on the random and time splits](hdfs_study/results/hdfs_split.png)
+
+| Model | Random split F1 [95% CI] | Time split F1 [95% CI] | Time split precision / recall |
+|---|---|---|---|
+| Logistic regression | 0.969 [0.964, 0.973] | 0.968 [0.962, 0.974] | 0.999 / 0.939 |
+| Gradient boosting | 0.989 [0.986, 0.991] | **0.993 [0.989, 0.995]** | 1.000 / 0.985 |
+| Isolation forest | 0.059 [0.050, 0.068] | 0.038 [0.036, 0.040] | 0.019 / 0.808 |
+| PCA residual | 0.873 [0.864, 0.880] | 0.029 [0.028, 0.031] | 0.015 / 1.000 |
+
+1. **Supervised detectors held up on later logs.** Logistic regression and boosting scored the same on the time split
+   as on the random one (F1 0.97 and 0.99). With labels and no new templates, HDFS is close to solved for them.
+2. **The unsupervised PCA detector collapsed.** Its F1 fell from 0.87 to 0.03. On the later logs it flagged nearly every
+   block: precision 0.015 equals the anomaly rate (0.0146), which is what alarming on everything gives. Its
+   threshold, set on normal blocks from earlier logs, no longer separated normal from abnormal. A random split hides
+   this completely.
+3. **Isolation forest was weak on both splits** (F1 0.04-0.06) on these count vectors.
+4. **What this means for triage.** A label-free detector needs its alarm threshold re-estimated as the logs change;
+   a random-split score says nothing about that. This matches the SKAB pump-rig study in `industrial-fault-triage-agentbench`, where a
+   threshold set on one healthy run produced alarms on almost every normal point.
+
+**Follow-up: re-set the threshold on the new logs, without labels.** Each unsupervised threshold was re-set at the
+99th percentile of the scores of the first 10% of the later logs (no labels used), and both thresholds were scored on
+the remaining 90% (103,512 blocks, 1.3% anomalous).
+
+| Detector | Threshold | F1 [95% CI] | Precision | Recall | Share of blocks flagged |
+|---|---|---|---|---|---|
+| PCA residual | from earlier logs | 0.026 [0.025, 0.027] | 0.013 | 1.00 | 97.9% |
+| PCA residual | **re-set on new logs** | **0.896 [0.882, 0.907]** | 1.00 | 0.81 | 1.0% |
+| Isolation forest | from earlier logs | 0.035 [0.033, 0.037] | 0.018 | 0.87 | 63.3% |
+| Isolation forest | re-set on new logs | 0.004 [0.002, 0.008] | 0.004 | 0.01 | 1.9% |
+
+5. **A label-free re-set rescued PCA.** Taking the threshold from a slice of the new logs brought its F1 from 0.03 to
+   0.90 with no false alarms: its scores still ranked anomalies first, only the cut-off had gone stale. Isolation
+   forest's scores did not separate anomalies at all, so moving its threshold only traded false alarms for misses.
+
+Limits: one system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among
+several. Status: complete for this question; the synthetic triage prototype above is unchanged.
+
 ## Raw server logs (no SIEM needed)
 
 Most small businesses have one Linux server and no SIEM. `logtriage scan` reads its two standard logs directly,
@@ -167,6 +218,22 @@ LogTriage Agents is designed for defensive research and security analysis.
 - Validate all findings and recommendations with a qualified human analyst.
 - No live network scanning, exploitation, malware execution, credential theft, stealth, or persistence functionality is intended.
 
+## Limitations
+
+- **Real-data study:** One system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among several.
+
+## Development
+
+```bash
+make install   # dependencies
+make test      # unit tests
+make lint      # ruff lint and format check
+make run       # open the app at http://localhost:8501
+make docker    # build and run the container
+```
+
+Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
+
 ## Project Structure
 
 ```text
@@ -190,6 +257,10 @@ log-threat-triage-agents/
 └── README.md
 ```
 
+## Licence
+
+MIT. See `LICENSE`.
+
 ## How to cite
 
 ```bibtex
@@ -200,71 +271,6 @@ log-threat-triage-agents/
   url    = {https://github.com/MHKhan50/log-threat-triage-agents}
 }
 ```
-
-## Licence
-
-MIT. See `LICENSE`.
-
-## Real-data study: HDFS logs, random vs time split
-`hdfs_study/` tests log anomaly detectors on the public HDFS_v1 logs (LogHub; 11.2M lines, 575,061 labelled block
-sessions; downloaded at run time, not stored here). Question: does a detector that looks good on a random split still
-work when trained on earlier logs and tested on later ones? Models: logistic regression, gradient boosting, isolation
-forest, PCA residual. Kaggle (CPU, Internet on): `notebooks/hdfs_study_cpu.ipynb`.
-
-### Results (Kaggle CPU)
-575,061 labelled block sessions, 55 log templates after masking, 2.9% anomalous. The logs cover about 38 hours
-(9 Nov 2008 20:35 to 11 Nov 11:04), so the time split tests on roughly the last 8 hours. Every template in the test
-sets also appeared in training. Anomalies were rarer later on: 3.3% of training blocks, 1.5% of time-split test blocks.
-
-![F1, precision and recall on the random and time splits](hdfs_study/results/hdfs_split.png)
-
-| Model | Random split F1 [95% CI] | Time split F1 [95% CI] | Time split precision / recall |
-|---|---|---|---|
-| Logistic regression | 0.969 [0.964, 0.973] | 0.968 [0.962, 0.974] | 0.999 / 0.939 |
-| Gradient boosting | 0.989 [0.986, 0.991] | **0.993 [0.989, 0.995]** | 1.000 / 0.985 |
-| Isolation forest | 0.059 [0.050, 0.068] | 0.038 [0.036, 0.040] | 0.019 / 0.808 |
-| PCA residual | 0.873 [0.864, 0.880] | 0.029 [0.028, 0.031] | 0.015 / 1.000 |
-
-1. **Supervised detectors held up on later logs.** Logistic regression and boosting scored the same on the time split
-   as on the random one (F1 0.97 and 0.99). With labels and no new templates, HDFS is close to solved for them.
-2. **The unsupervised PCA detector collapsed.** Its F1 fell from 0.87 to 0.03. On the later logs it flagged nearly every
-   block: precision 0.015 equals the anomaly rate (0.0146), which is what alarming on everything gives. Its
-   threshold, set on normal blocks from earlier logs, no longer separated normal from abnormal. A random split hides
-   this completely.
-3. **Isolation forest was weak on both splits** (F1 0.04-0.06) on these count vectors.
-4. **What this means for triage.** A label-free detector needs its alarm threshold re-estimated as the logs change;
-   a random-split score says nothing about that. This matches the SKAB pump-rig study in `industrial-fault-triage-agentbench`, where a
-   threshold set on one healthy run produced alarms on almost every normal point.
-
-**Follow-up: re-set the threshold on the new logs, without labels.** Each unsupervised threshold was re-set at the
-99th percentile of the scores of the first 10% of the later logs (no labels used), and both thresholds were scored on
-the remaining 90% (103,512 blocks, 1.3% anomalous).
-
-| Detector | Threshold | F1 [95% CI] | Precision | Recall | Share of blocks flagged |
-|---|---|---|---|---|---|
-| PCA residual | from earlier logs | 0.026 [0.025, 0.027] | 0.013 | 1.00 | 97.9% |
-| PCA residual | **re-set on new logs** | **0.896 [0.882, 0.907]** | 1.00 | 0.81 | 1.0% |
-| Isolation forest | from earlier logs | 0.035 [0.033, 0.037] | 0.018 | 0.87 | 63.3% |
-| Isolation forest | re-set on new logs | 0.004 [0.002, 0.008] | 0.004 | 0.01 | 1.9% |
-
-5. **A label-free re-set rescued PCA.** Taking the threshold from a slice of the new logs brought its F1 from 0.03 to
-   0.90 with no false alarms: its scores still ranked anomalies first, only the cut-off had gone stale. Isolation
-   forest's scores did not separate anomalies at all, so moving its threshold only traded false alarms for misses.
-
-Limits: one system and 38 hours of logs; one split seed; the 99.5th / 99th percentile thresholds are one choice among
-several. Status: complete for this question; the synthetic triage prototype above is unchanged.
-
-## Development
-
-```bash
-make install   # dependencies
-make test      # unit tests
-make lint      # ruff lint and format check
-make run       # open the app at http://localhost:8501
-make docker    # build and run the container
-```
-
-Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 
 ## Authors
 
