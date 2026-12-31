@@ -1,0 +1,8 @@
+title: Member added to local Administrators
+level: high
+detection:
+  selection:
+    EventID: [4732, 4728]
+  filter:
+    User: approved_admin
+  condition: selection and not filter

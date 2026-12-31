@@ -1,0 +1,5 @@
+TimeCreated,EventID,Computer,TargetUserName,IpAddress,GroupName,Message
+2026-12-21 22:01:00,4720,dc01,tempadmin,,,A user account was created.
+2026-12-21 22:02:00,4732,dc01,tempadmin,,Administrators,A member was added to a security-enabled local group.
+2026-12-21 22:05:00,1102,dc01,,,,The audit log was cleared.
+2026-12-21 08:30:00,4624,dc01,sara,10.0.0.21,,An account was successfully logged on.

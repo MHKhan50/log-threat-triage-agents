@@ -286,3 +286,22 @@ MIT. See `LICENSE`.
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## More log sources, detections and reports
+
+```bash
+python -m logtriage.events_cli examples/more/auth_more.log examples/more/ufw.log examples/more/windows_security.csv \
+    --sigma examples/more --share --client "Corner Shop" --lang ur --out out
+```
+
+- reads syslog, JSON lines, CSV, Windows Security event exports and ufw/iptables firewall logs, recognising the
+  format by itself; every line also gets a Drain-style template (`<IP>`, `<NUM>`, `<USER>`)
+- finds password spraying (many accounts, few tries each), logins at night, at weekends or from a new address, new
+  admins and accounts, cleared audit logs, port scans, one-off log patterns and volume spikes, with no labels needed
+- names the MITRE ATT&CK technique for each finding and runs Sigma rules (the common selection/filter subset)
+- joins alerts about the same account, address or host into incidents; past analyst verdicts drop repeated false
+  alarms; asset importance (`--assets`) moves the score
+- a response checklist per finding; blocking, locking and deleting always stay a person's decision
+- analyst summary in English or Roman Urdu, a daily count, a dashboard in the four project colours, drift between an
+  older and a newer log (`--baseline`), a pseudonymised copy for sharing, a plain report for small clients, and each
+  incident written as a SOCSentry case (`cases.json`)
