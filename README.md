@@ -306,6 +306,18 @@ The report gains a section that pairs each attack seen in the logs with a matchi
 Each pair names the log line and the code line, so the fix starts where the code is both attacked and weak. A match
 is a reason to look first, not proof that the attack worked.
 
+
+## Use it as an MCP server
+
+MCP (Model Context Protocol) is the open standard agents and AI apps use to find and call each other's tools.
+`logtriage-mcp` (or `python -m logtriage.mcp_server`) starts logtriage as an MCP server over stdio, with no extra packages:
+its commands become tools that MUAVİN, other agents, or any MCP client can call. Commands that serve, send, publish
+or delete are not offered, so a person still takes those steps. A client configuration looks like:
+
+```json
+{"mcpServers": {"logtriage": {"command": "logtriage-mcp"}}}
+```
+
 ## Authors
 
 **Muzammal Hussain**
