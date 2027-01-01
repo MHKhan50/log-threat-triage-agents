@@ -290,6 +290,22 @@ logtriage --help
 
 `logtriage` is installed as a command; the page (`app.py` or `start.command`) works as before.
 
+## Logs and code together (with MÜHENDİS)
+
+```bash
+muhendis scan --root ~/Developer/site --json > scan.json
+python -m logtriage scan access.log auth.log --code-scan scan.json
+```
+
+The report gains a section that pairs each attack seen in the logs with a matching weakness that
+[MÜHENDİS](https://github.com/MHKhan50/muhendis-code-agent) found in the code:
+- SQL injection attempts with SQL built from strings;
+- command injection with shell commands or `eval` on data;
+- requests for secret files with secrets or debug mode left in the code.
+
+Each pair names the log line and the code line, so the fix starts where the code is both attacked and weak. A match
+is a reason to look first, not proof that the attack worked.
+
 ## Authors
 
 **Muzammal Hussain**

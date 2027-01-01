@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--code-scan`: attacks seen in the logs paired with matching weaknesses from a MÜHENDİS code scan.
+
 All notable changes to this project, newest first.
 
 ## 2026-12-31

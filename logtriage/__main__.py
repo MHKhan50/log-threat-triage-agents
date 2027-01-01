@@ -17,6 +17,7 @@ def main(argv=None):
     s.add_argument("--out")
     s.add_argument("--json", action="store_true", help="print findings as JSON")
     s.add_argument("--model", help="add a local Ollama summary, e.g. llama3.1:8b (checked against the logs)")
+    s.add_argument("--code-scan", help="MÜHENDİS scan JSON (muhendis scan --json): match attacks with weak code")
     a = ap.parse_args(argv)
     try:
         findings = scan_files(a.files)
@@ -31,6 +32,11 @@ def main(argv=None):
 
         summary, unsupported = model_summary(findings, ask, a.model, a.lang)
     text = markdown(findings, a.lang, summary, unsupported)
+    if a.code_scan:
+        from . import codescan
+
+        code = codescan.load(a.code_scan)
+        text += codescan.markdown(codescan.link(findings, code), code)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
             fh.write(text)
