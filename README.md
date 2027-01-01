@@ -281,6 +281,15 @@ MIT. See `LICENSE`.
 }
 ```
 
+### Command line
+
+```bash
+pip install -e .
+logtriage --help
+```
+
+`logtriage` is installed as a command; the page (`app.py` or `start.command`) works as before.
+
 ## Authors
 
 **Muzammal Hussain**

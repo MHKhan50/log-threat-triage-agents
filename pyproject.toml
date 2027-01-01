@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logtriage"
+version = "0.2.0"
+description = "LogTriage: log threat triage agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Muzammal Hussain"}]
+dependencies = ["streamlit>=1.36,<2","requests>=2.31,<3","python-dotenv>=1.0,<2","pytest>=8,<9","pandas>=2.0,<4","reportlab>=4,<6","pyyaml>=6"]
+
+[project.scripts]
+logtriage = "logtriage.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["logtriage*"]
